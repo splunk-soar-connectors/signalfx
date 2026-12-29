@@ -88,8 +88,14 @@ class SignalfxConnectorTest(unittest.TestCase):
             [{"count": 3, "results": [{"value": "one"}, {"value": "two"}, {"value": "three"}]}],
         )
         self.assertEqual(connector._make_rest_call.call_count, 2)
-        self.assertEqual(connector._make_rest_call.call_args_list[0].kwargs["params"], {"query": "host", "limit": 100, "offset": 0})
-        self.assertEqual(connector._make_rest_call.call_args_list[1].kwargs["params"], {"query": "host", "limit": 100, "offset": 2})
+        self.assertEqual(
+            connector._make_rest_call.call_args_list[0].kwargs["params"],
+            {"query": "host", "limit": 100, "offset": 0},
+        )
+        self.assertEqual(
+            connector._make_rest_call.call_args_list[1].kwargs["params"],
+            {"query": "host", "limit": 100, "offset": 2},
+        )
 
 
 if __name__ == "__main__":

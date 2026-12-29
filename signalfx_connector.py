@@ -78,16 +78,24 @@ class SignalfxConnector(BaseConnector):
     def _validate_integer(self, action_result, parameter, key, allow_zero=False):
         try:
             if not float(parameter).is_integer():
-                return action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)
+                ), None
             parameter = int(parameter)
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)), None
+            return action_result.set_status(
+                phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)
+            ), None
         if parameter <= 0:
             if allow_zero:
                 if parameter < 0:
-                    return action_result.set_status(phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG.format(key=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG.format(key=key)
+                    ), None
             else:
-                return action_result.set_status(phantom.APP_ERROR, POSITIVE_INTEGER_MSG.format(key=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, POSITIVE_INTEGER_MSG.format(key=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -96,7 +104,10 @@ class SignalfxConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status code: {response.status_code}. Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status code: {response.status_code}. Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -135,7 +146,9 @@ class SignalfxConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -180,7 +193,9 @@ class SignalfxConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         if endpoint == "/v2/event":
@@ -191,7 +206,9 @@ class SignalfxConnector(BaseConnector):
         try:
             r = request_func(url, verify=config.get("verify_server_cert", True), **kwargs)
         except requests.exceptions.InvalidSchema:
-            error_message = f"Error connecting to server. No connection adapters were found for {url}"
+            error_message = (
+                f"Error connecting to server. No connection adapters were found for {url}"
+            )
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except requests.exceptions.InvalidURL:
             error_message = f"Error connecting to server. Invalid URL {url}"
@@ -210,7 +227,9 @@ class SignalfxConnector(BaseConnector):
         self.save_progress("Connecting to endpoint")
 
         # make rest call
-        ret_val, _response = self._make_rest_call("/v2/dimension", action_result, params=None, headers=self._headers)
+        ret_val, _response = self._make_rest_call(
+            "/v2/dimension", action_result, params=None, headers=self._headers
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed")
@@ -231,12 +250,16 @@ class SignalfxConnector(BaseConnector):
         response = {}
 
         while True:
-            ret_val, page = self._make_rest_call("/v2/dimension", action_result, params=params.copy(), headers=self._headers)
+            ret_val, page = self._make_rest_call(
+                "/v2/dimension", action_result, params=params.copy(), headers=self._headers
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
             if not isinstance(page, dict) or not isinstance(page.get("results", []), list):
-                return action_result.set_status(phantom.APP_ERROR, "Failed to parse the dimension search response")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Failed to parse the dimension search response"
+                )
 
             if not response:
                 response = page.copy()
@@ -247,7 +270,9 @@ class SignalfxConnector(BaseConnector):
             try:
                 total_results = int(page.get("count", len(dimensions)))
             except (TypeError, ValueError):
-                return action_result.set_status(phantom.APP_ERROR, "Failed to parse the dimension result count")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Failed to parse the dimension result count"
+                )
 
             if not page_results or len(dimensions) >= total_results:
                 break
@@ -292,7 +317,9 @@ class SignalfxConnector(BaseConnector):
         self.save_progress(f"Request body: {json_blob!s}")
 
         # make rest call
-        ret_val, response = self._make_rest_call("/v2/event", action_result, method="post", headers=headers, data=json_blob)
+        ret_val, response = self._make_rest_call(
+            "/v2/event", action_result, method="post", headers=headers, data=json_blob
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -308,8 +335,12 @@ class SignalfxConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        endpoint = "{}{}{}".format("/v2/incident/", quote(str(param["incidentid"]), safe=""), "/clear")
-        ret_val, response = self._make_rest_call(endpoint, action_result, method="put", headers=self._headers)
+        endpoint = "{}{}{}".format(
+            "/v2/incident/", quote(str(param["incidentid"]), safe=""), "/clear"
+        )
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, method="put", headers=self._headers
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -331,7 +362,9 @@ class SignalfxConnector(BaseConnector):
 
         action_result.add_data(response)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Incident details fetched successfully")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Incident details fetched successfully"
+        )
 
     def _paginator(self, action_result, user_limit, params, offset=0):
         incident_list = list()
@@ -340,7 +373,9 @@ class SignalfxConnector(BaseConnector):
             params["limit"] = PAGE_SIZE
             params["offset"] = offset
 
-            ret_val, response = self._make_rest_call("/v2/incident", action_result, headers=self._headers, params=params)
+            ret_val, response = self._make_rest_call(
+                "/v2/incident", action_result, headers=self._headers, params=params
+            )
             if phantom.is_fail(ret_val):
                 return RetVal(action_result.get_status(), None)
 
@@ -350,7 +385,10 @@ class SignalfxConnector(BaseConnector):
             try:
                 incident_list.extend(response)
             except Exception:
-                return RetVal(action_result.set_status(phantom.APP_ERROR, "Failed to parse the response"), None)
+                return RetVal(
+                    action_result.set_status(phantom.APP_ERROR, "Failed to parse the response"),
+                    None,
+                )
 
             if len(incident_list) >= user_limit:
                 return RetVal(phantom.APP_SUCCESS, incident_list[:user_limit])
@@ -454,7 +492,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -487,7 +527,9 @@ def main():
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print(f"Unable to get session id from the platform. Error: {e!s}")
