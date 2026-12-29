@@ -16,7 +16,6 @@ import types
 import unittest
 from unittest.mock import Mock
 
-
 phantom_package = types.ModuleType("phantom")
 phantom_package.__path__ = []
 phantom_app = types.ModuleType("phantom.app")
