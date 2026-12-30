@@ -26,7 +26,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Usage of the consts file is recommended
-from signalfx_consts import *
+import signalfx_consts as consts
 
 
 class RetVal(tuple):
@@ -54,7 +54,7 @@ class SignalfxConnector(BaseConnector):
         """
 
         error_code = None
-        error_msg = ERROR_MSG_UNAVAILABLE
+        error_msg = consts.ERROR_MSG_UNAVAILABLE
 
         self.error_print("Error occurred.", e)
 
@@ -79,22 +79,22 @@ class SignalfxConnector(BaseConnector):
         try:
             if not float(parameter).is_integer():
                 return action_result.set_status(
-                    phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)
+                    phantom.APP_ERROR, consts.VALID_INTEGER_MSG.format(key=key)
                 ), None
             parameter = int(parameter)
         except Exception:
             return action_result.set_status(
-                phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)
+                phantom.APP_ERROR, consts.VALID_INTEGER_MSG.format(key=key)
             ), None
         if parameter <= 0:
             if allow_zero:
                 if parameter < 0:
                     return action_result.set_status(
-                        phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG.format(key=key)
+                        phantom.APP_ERROR, consts.NON_NEGATIVE_INTEGER_MSG.format(key=key)
                     ), None
             else:
                 return action_result.set_status(
-                    phantom.APP_ERROR, POSITIVE_INTEGER_MSG.format(key=key)
+                    phantom.APP_ERROR, consts.POSITIVE_INTEGER_MSG.format(key=key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -245,7 +245,7 @@ class SignalfxConnector(BaseConnector):
 
         query_string = param["query"]
 
-        params = {"query": query_string, "limit": PAGE_SIZE, "offset": 0}
+        params = {"query": query_string, "limit": consts.PAGE_SIZE, "offset": 0}
         dimensions = []
         response = {}
 
@@ -370,7 +370,7 @@ class SignalfxConnector(BaseConnector):
         incident_list = list()
 
         while True:
-            params["limit"] = PAGE_SIZE
+            params["limit"] = consts.PAGE_SIZE
             params["offset"] = offset
 
             ret_val, response = self._make_rest_call(
@@ -393,11 +393,11 @@ class SignalfxConnector(BaseConnector):
             if len(incident_list) >= user_limit:
                 return RetVal(phantom.APP_SUCCESS, incident_list[:user_limit])
 
-            offset += PAGE_SIZE
+            offset += consts.PAGE_SIZE
             """
             This is because the API currently returns a '500' error when queried for an alert with index value greater than 10000
             """
-            if offset + PAGE_SIZE > 10000:
+            if offset + consts.PAGE_SIZE > 10000:
                 break
 
         return RetVal(phantom.APP_SUCCESS, incident_list)
@@ -408,10 +408,10 @@ class SignalfxConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         params = {}
         params["includeResolved"] = param.get("include_resolved", False)
-        limit = param.get("limit", PAGE_SIZE)
+        limit = param.get("limit", consts.PAGE_SIZE)
 
         # Validate 'limit' action parameter
-        ret_val, limit = self._validate_integer(action_result, limit, LIMIT_PARAM_KEY)
+        ret_val, limit = self._validate_integer(action_result, limit, consts.LIMIT_PARAM_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -514,7 +514,7 @@ def main():
             login_url = BaseConnector._get_phantom_base_url() + "login"
 
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=DEFAULT_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.DEFAULT_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -528,7 +528,7 @@ def main():
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(
-                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+                login_url, verify=verify, data=data, headers=headers, timeout=consts.DEFAULT_TIMEOUT
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
