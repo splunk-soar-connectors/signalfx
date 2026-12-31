@@ -80,13 +80,13 @@ class SignalfxConnectorTest(unittest.TestCase):
 
         status = connector._handle_run_query({"query": "host"})
 
-        self.assertEqual(status, 0)
+        assert (status) == 0
         self.assertEqual(action_result.summary, {"total_results": 3})
         self.assertEqual(
             action_result.data,
             [{"count": 3, "results": [{"value": "one"}, {"value": "two"}, {"value": "three"}]}],
         )
-        self.assertEqual(connector._make_rest_call.call_count, 2)
+        assert (connector._make_rest_call.call_count) == 2
         self.assertEqual(
             connector._make_rest_call.call_args_list[0].kwargs["params"],
             {"query": "host", "limit": 100, "offset": 0},
