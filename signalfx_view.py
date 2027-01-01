@@ -1,4 +1,4 @@
-# File: signalfx_view.py
+# This source file is signalfx_view.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #

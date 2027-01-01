@@ -1,4 +1,4 @@
-# File: signalfx_connector.py
+# This source file is signalfx_connector.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #
